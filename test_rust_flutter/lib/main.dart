@@ -15,9 +15,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
       home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
@@ -43,12 +41,17 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   Person? person;
-
+  late final Uint8List bytes;
   void _incrementCounter() {
     var testResult = Global.bindings.test();
-    final rawView = testResult.ptr.asTypedList(testResult.len);
-    final bytes = Uint8List.fromList(rawView);
+    try {
+      final rawView = testResult.ptr.asTypedList(testResult.len);
+      bytes = Uint8List.fromList(rawView);
+    } finally {
+      Global.bindings.free_message(testResult);
+    }
     person = Person.fromBuffer(bytes);
+
     setState(() {});
   }
 
