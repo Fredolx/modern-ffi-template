@@ -1,0 +1,24 @@
+[package]
+name = "test-android"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+anyhow = "1.0.103"
+prost = "0.14.4"
+rusqlite = { version = "0.40.1", features = ["bundled"] }
+
+# Install cargo-cmd:
+# cargo install cargo-cmd
+[package.metadata.commands]
+build-android = "cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 30 -o test_rust_flutter/android/app/src/main/jniLibs build --release"
+# install cbindgen, cargo install cbindgen
+gen-header = "cbindgen --config ./template.toml --crate test-android --output out/lib.h"
+# install protobuf, on windows: scoop install protobuf
+gen-proto-rust = "protoc --prost_opt=flat_output_dir=true --prost_out=src -I ./protocol/ generated_proto.proto"
+# needed: dart pub global activate protoc_plugin  
+gen-proto-dart = "protoc --dart_out=test_rust_flutter/lib/generated -I ./protocol/ generated_proto.proto"
+ffigen = "cd test_rust_flutter && dart run ffigen"
